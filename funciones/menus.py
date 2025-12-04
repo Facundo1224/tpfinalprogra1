@@ -6,31 +6,19 @@ def mostrar_menu(ventana, fuente_titulo, fuente_opciones, imagen_fondo):
     """
     Muestar el menu principal
     """
-    #Fondo
-    #Hasta que consiga una imagen., el fondo va a ser color blanco
+    
     if imagen_fondo:
         ventana.blit(imagen_fondo, (0, 0))
     else:
         ventana.fill(color_blanco)
-    
     #Titulo
     titulo = fuente_titulo.render("Nonograma!", True, color_negro)
     titulo_rect = titulo.get_rect(center = (ventana_ancho // 2, 150))
     ventana.blit(titulo, titulo_rect)
     
-    #Opciones del menu
-    #opciones = [
-        #("Jugar", 1),
-        #("Ver ranking", 2),
-        #("Salir", 3)
-    #]
-    
     #Opcion 1: Jugar
     texto_jugar = fuente_opciones.render("Jugar", True, color_negro)
     rect_jugar = texto_jugar.get_rect(center = (ventana_ancho // 2, 300))
-    #metodo inflate: agranda la hitbox para que sea mas grande que el texto. los parametros
-    #son los pixeles extra de la hitbox. ej= inflate(40, 40) hace que la hitbox del texto sea
-    #40 pixeles de ancho y alto mas grandes
     pygame.draw.rect(ventana, (200, 200, 200), rect_jugar.inflate(40, 40), 2)
     ventana.blit(texto_jugar, rect_jugar)
     
@@ -48,16 +36,14 @@ def mostrar_menu(ventana, fuente_titulo, fuente_opciones, imagen_fondo):
     
     pygame.display.flip()
     
-    #Esperar que el usuario haga click?
+    #Esperar que el usuario haga click
     esperando = True
     while esperando:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return 'salir'
-            
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 pos = event.pos
-                
                 #verificar en que boton hizo click el usuario
                 if rect_jugar.inflate(40, 40).collidepoint(pos):
                     return 'jugar'
@@ -65,7 +51,6 @@ def mostrar_menu(ventana, fuente_titulo, fuente_opciones, imagen_fondo):
                     return 'ver ranking'
                 elif rect_salir.inflate(40, 40).collidepoint(pos):
                     return 'salir'
-            
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     return 'salir'
@@ -76,9 +61,6 @@ def mostrar_victoria(ventana, fuente_titulo, fuente_texto, tiempo, ruta_nonogram
     """
     Muestra la pantalla de victoria (cuando el usuario gana)
     """
-    #actualizamos la pantalla (esto borraria el cronograma, resetea la pantalla a color blanco)
-    #ventana.fill(color_blanco)
-    
     #parte 1: pedir el nombre para el raking
     #mostrar el titulo
     titulo = fuente_titulo.render("Victoria! ", True, color_verde)
@@ -159,10 +141,6 @@ def mostrar_victoria(ventana, fuente_titulo, fuente_texto, tiempo, ruta_nonogram
     #mostrar el tiempo
     minutos = int(tiempo // 60)
     segundos = int(tiempo % 60)
-    #if minutos != 0:
-        #texto_tiempo = (f"Tiempo: {minutos}:{segundos} m")
-    #else:
-        #texto_tiempo = (f"Tiempo: {segundos} s")
     texto_tiempo = fuente_texto.render(f"Tiempo: {minutos}:{segundos} m", True, color_negro)
     tiempo_rect = texto_tiempo.get_rect(center = (ventana_ancho // 2, 350))
     ventana.blit(texto_tiempo, tiempo_rect)
@@ -179,7 +157,7 @@ def mostrar_victoria(ventana, fuente_titulo, fuente_texto, tiempo, ruta_nonogram
     
     #mostrar instrucciones (opciones a partir de este menu)
     texto_volveralmenu = fuente_texto.render("Presiona ESPACIO para volver al menu o ESC para salir",
-                                             True, color_negro)
+    True, color_negro)
     volveralmenu_rect = texto_volveralmenu.get_rect(center = (ventana_ancho // 2, y_volveralmenu))
     ventana.blit(texto_volveralmenu, volveralmenu_rect)
     
@@ -191,7 +169,6 @@ def mostrar_victoria(ventana, fuente_titulo, fuente_texto, tiempo, ruta_nonogram
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return 'salir', None
-            
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
                     return 'menu', None
@@ -209,22 +186,20 @@ def mostrar_fin_del_juego(ventana, fuente_titulo, fuente_texto):
     ventana.blit(titulo, titulo_rect)
     
     #mensaje
-    texto_mensaje = fuente_texto.render("Te quedaste sin vidas :( ", True, color_negro)
+    texto_mensaje = fuente_texto.render("Te quedaste sin vidas :( ", True, color_rojo)
     mensaje_rect = texto_mensaje.get_rect(center = (ventana_ancho // 2, 350))
     ventana.blit(texto_mensaje, mensaje_rect)
     
     #mostrar instrucciones (opciones a partir de este menu)
     texto_volveralmenu = fuente_texto.render("""Presiona ESPACIO para volver al menu o
-                                             ESC para salir del juego""",
-                                             True, color_negro)
-    
+    ESC para salir del juego""",
+                                             True, color_rojo)
     volveralmenu_rect = texto_volveralmenu.get_rect(center = (ventana_ancho // 2, 450))
     ventana.blit(texto_volveralmenu, volveralmenu_rect)
     
     pygame.display.flip()
     
     #esperar que el usuario presione una tecla
-    #quizas podria poner esto en una funcion aparte
     esperando = True
     while esperando:
         for event in pygame.event.get():
@@ -247,48 +222,43 @@ def mostrar_ranking(ventana, fuente_titulo, fuente_texto, imagen_fondo):
         ventana.blit(imagen_fondo, (0, 0))
     else:
         ventana.fill(color_blanco)
-    
     #Titulo
     titulo = fuente_titulo.render("Ranking!", True, color_negro)
     titulo_rect = titulo.get_rect(center = (ventana_ancho // 2, 100))
     ventana.blit(titulo, titulo_rect)    
-    
     #Cargar el ranking
     ranking = cargar_ranking()
     ranking = ordenar_ranking_por_tiempo(ranking)
-    
     #Coordenadas iniciales del ranking
     y = 150
     espaciado = 25
     x = 100
-    
-    
     #Encabezado del ranking
     encabezado = fuente_texto.render("POS       NOMBRE                   TIEMPO         NONOGRAMA",
                                      True, color_negro)
     ventana.blit(encabezado, (x, y))
     y += 40
-    
     pygame.draw.line(ventana, color_negro, (x, y), (x + 700, y), 2)
     y += 20
     
     # Mostrar top 10
-    for i, jugador in enumerate(ranking[:10], start=1):
+    contador = 1
+    for jugador in ranking[:10]:
         minutos = int(jugador['tiempo'] // 60)
         segundos = int(jugador['tiempo'] % 60)
         tiempo = f"{minutos:02}:{segundos:02}"
-        texto = f"{i}       {jugador['nombre']}        {tiempo}   {jugador['dibujo']}"
+        texto = f"{contador}       {jugador['nombre']}        {tiempo}   {jugador['dibujo']}"
         render = fuente_texto.render(texto, True, color_negro)
         ventana.blit(render, (x, y))
         y += espaciado
+        contador += 1
     #mostrar instrucciones (opciones a partir de este menu)
     texto_volveralmenu = fuente_texto.render(
-    "Presiona ESPACIO para volver al menu o ESC para salir del juego",
-                                             True, color_negro)
+    "Presiona ESPACIO o ESC para volver al menu",
+                                             True, color_blanco)
     rect_volveralmenu = texto_volveralmenu.get_rect(center = (ventana_ancho // 2, 600))
     ventana.blit(texto_volveralmenu, rect_volveralmenu)
 
-    
     pygame.display.flip()
     
     #Esperar que el usuario haga algo
@@ -297,7 +267,6 @@ def mostrar_ranking(ventana, fuente_titulo, fuente_texto, imagen_fondo):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return 'salir'
-            
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
                     return 'menu'
